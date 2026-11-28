@@ -15,11 +15,11 @@
 
 <!-- solvedac:stats:start -->
 
-rate: **1741** | solved: **1150** | class: **5**
+rate: **1741** | solved: **1153** | class: **5**
 
-저장된 문제 수: **9**
+저장된 문제 수: **12**
 
-업데이트: 26.11.27. 13:23:50 (KST)
+업데이트: 26.11.28. 23:43:40 (KST)
 
 <!-- solvedac:stats:end -->
 
@@ -30,6 +30,8 @@ rate: **1741** | solved: **1150** | class: **5**
 
 | 번호 | 제목 | 레벨 | 코드 |
 |:---:|:---:|:---:|:---:|
+| [2460](https://solved.ac/p/2460) | 지능형 기차 2 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2460.py)" title="Python (2460.py)" width="20" height="20">](problems/02xxx/2460.py) |
+| [2857](https://solved.ac/p/2857) | FBI | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2857.py)" title="Python (2857.py)" width="20" height="20">](problems/02xxx/2857.py) |
 | [2875](https://solved.ac/p/2875) | 대회 or 인턴 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2875.py)" title="Python (2875.py)" width="20" height="20">](problems/02xxx/2875.py) |
 | [2953](https://solved.ac/p/2953) | 나는 요리사다 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2953.py)" title="Python (2953.py)" width="20" height="20">](problems/02xxx/2953.py) |
 | [3059](https://solved.ac/p/3059) | 등장하지 않는 문자의 합 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (3059.py)" title="Python (3059.py)" width="20" height="20">](problems/03xxx/3059.py) |
@@ -39,6 +41,7 @@ rate: **1741** | solved: **1150** | class: **5**
 | [10991](https://solved.ac/p/10991) | 별 찍기 - 16 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10991.py)" title="Python (10991.py)" width="20" height="20">](problems/10xxx/10991.py) |
 | [20053](https://solved.ac/p/20053) | 최소, 최대 2 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (20053.py)" title="Python (20053.py)" width="20" height="20">](problems/20xxx/20053.py) |
 | [24265](https://solved.ac/p/24265) | 알고리즘 수업 - 알고리즘의 수행 시간 4 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (24265.py)" title="Python (24265.py)" width="20" height="20">](problems/24xxx/24265.py) |
+| [24266](https://solved.ac/p/24266) | 알고리즘 수업 - 알고리즘의 수행 시간 5 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (24266.py)" title="Python (24266.py)" width="20" height="20">](problems/24xxx/24266.py) |
 
 <!-- solvedac:problems:end -->
 
