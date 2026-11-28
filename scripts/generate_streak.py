@@ -172,14 +172,19 @@ def render_card(profile, streak):
     except ImportError:
         raise RuntimeError("Pillow가 필요합니다. python3 -m pip install 'Pillow>=10.1'") from None
 
-    for font_file in ("PretendardVariable.ttf", "Pretendard-Regular.otf", "Pretendard-Regular.ttf"):
+    for font_file in (
+        "PretendardVariable.ttf",
+        "Pretendard-Regular.otf",
+        "Pretendard-Regular.ttf",
+        ROOT / ".venv" / "fonts" / "PretendardVariable.ttf",
+    ):
         try:
-            label_font = ImageFont.truetype(font_file, size=22)
+            label_font = ImageFont.truetype(str(font_file), size=22)
             break
         except OSError:
             continue
     else:
-        raise RuntimeError("Pretendard 글꼴을 찾지 못했습니다. Pretendard Variable 또는 Regular를 설치해 주세요.")
+        raise RuntimeError("Pretendard 글꼴을 설치하거나 .venv/fonts/PretendardVariable.ttf에 추가해 주세요.")
 
     start = date.fromisoformat(streak["from"])
     end = date.fromisoformat(streak["to"])

@@ -1,10 +1,11 @@
-"""Update the BOJ solution index and solved.ac profile statistics in README.md."""
+"""Update the solution index and solved.ac profile statistics in README.md."""
 
 import json
 import os
 import re
 import stat
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -12,13 +13,23 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from xml.etree.ElementTree import ParseError, fromstring
+
+if __package__:
+    from .organize_problems import JUDGES_BY_PREFIX, parse_solution_stem
+else:
+    from organize_problems import JUDGES_BY_PREFIX, parse_solution_stem
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOLVED_URL = "https://solved.ac"
 API_URL = f"{SOLVED_URL}/api/v4"
+PROBLEM_SEARCH_MAX_TERMS = 8
+PROBLEM_SEARCH_MAX_LENGTH = 100
 TIER_ICON_DIR = "src/tiers"
+TIER_ICON_CDN = "https://cdn.solved.ac/assets/tier"
 LANGUAGE_ICON_DIR = "src/languages"
+LANGUAGE_ICON_CDN = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons"
 LANGUAGE_ICONS = {
     ".c": ("C", "c"),
     ".cc": ("C++", "cplusplus"),
@@ -98,32 +109,76 @@ class SolvedAc:
         except (ValueError, UnicodeError):
             raise RuntimeError(f"solved.ac API {path}가 유효한 JSON을 반환하지 않았습니다.") from None
 
-    def boj_judge(self):
-        for judge in self.get("/judges")["judges"]:
-            if judge["id"] == "boj" or urlsplit(judge["homepageUrl"]).hostname in (
-                "acmicpc.net", "www.acmicpc.net"
-            ):
-                return judge
-        raise RuntimeError("solved.ac API에서 BOJ 채점 사이트 정보를 찾지 못했습니다.")
+    def judges(self, required):
+        available = self.get("/judges")["judges"]
+        judges = {judge["id"]: judge for judge in available}
+        if "boj" in required and "boj" not in judges:
+            for judge in available:
+                if urlsplit(judge["homepageUrl"]).hostname in ("acmicpc.net", "www.acmicpc.net"):
+                    judges["boj"] = judge
+                    break
+        missing = required - judges.keys()
+        if missing:
+            names = ", ".join(judge_id.upper() for judge_id in sorted(missing))
+            raise RuntimeError(f"solved.ac API에서 채점 사이트 정보를 찾지 못했습니다 ({names}).")
+        return judges
 
-    def problem(self, number, judge):
-        def matches(problem):
-            return any(
-                entry["ojId"] == judge["id"] and entry["problemId"].lstrip("0") == str(number)
-                for entry in problem["judgeIds"]
-            )
+    def problems(self, keys, judges):
+        problems = {}
+        for query, pending in problem_batches(keys, judges):
+            page = 1
+            while pending and len(query) <= PROBLEM_SEARCH_MAX_LENGTH:
+                results = self.get("/problems", {"q": query, "page": page})
+                for problem in results["problems"]:
+                    for judge_problem_id in judge_problem_ids(problem):
+                        key = pending.pop(judge_problem_id, None)
+                        if key is not None:
+                            problems[key] = problem
+                if page * results["pageSize"] >= results["total"]:
+                    break
+                page += 1
 
-        problem = self.get(f"/problems/{number}", allow_missing=True)
-        if problem is not None and matches(problem):
-            return problem
+            # BOJ numbers can also be solved.ac IDs, including before search catches up.
+            for judge_problem_id, key in pending.items():
+                judge_id, number = key
+                if judge_id != "boj":
+                    continue
+                problem = self.get(f"/problems/{number}", allow_missing=True)
+                if problem is not None and judge_problem_id in judge_problem_ids(problem):
+                    problems[key] = problem
+        return problems
 
-        # A merged problem can have a solved.ac number different from its BOJ number.
-        results = self.get("/problems", {"q": boj_problem_query(number, judge)})
-        return next((problem for problem in results["problems"] if matches(problem)), None)
 
-
-def boj_problem_query(number, judge):
+def problem_query(number, judge):
     return f"id:{judge['prefix']}{number:0{judge['idDigits']}d}"
+
+
+def problem_batches(keys, judges):
+    batch = {}
+    query = ""
+    for key in keys:
+        judge_id, number = key
+        judge = judges[judge_id]
+        term = problem_query(number, judge)
+        combined_query = f"{query} | {term}" if batch else term
+        if batch and (
+            len(batch) == PROBLEM_SEARCH_MAX_TERMS
+            or len(combined_query) > PROBLEM_SEARCH_MAX_LENGTH
+        ):
+            yield query, batch
+            batch = {}
+            combined_query = term
+        query = combined_query
+        batch[(judge["id"], str(number))] = key
+    if batch:
+        yield query, batch
+
+
+def judge_problem_ids(problem):
+    return (
+        (entry["ojId"], entry["problemId"].lstrip("0"))
+        for entry in problem["judgeIds"]
+    )
 
 
 def solution_files(root):
@@ -133,8 +188,14 @@ def solution_files(root):
 
     files = {}
     for path in sorted(folder.rglob("*")):
-        if re.fullmatch(r"[0-9]+", path.stem) and path.is_file() and not path.is_symlink():
-            files.setdefault(int(path.stem), []).append(path.relative_to(root))
+        problem = parse_solution_stem(path.stem)
+        if problem is None or path.is_symlink() or not path.is_file():
+            continue
+        file_judge, number = problem
+        directory = path.relative_to(folder).parts[0]
+        judge_id = directory if directory in JUDGES_BY_PREFIX.values() else "boj"
+        if file_judge is None or file_judge == judge_id:
+            files.setdefault((judge_id, number), []).append(path.relative_to(root))
     return files
 
 
@@ -150,12 +211,42 @@ def markdown_text(value):
     return re.sub(r"([\\\x60*_\[\]~$])", r"\\\1", value)
 
 
+def local_icon(source, url):
+    path = ROOT / source
+    if path.is_file():
+        return source
+
+    request = Request(
+        url, headers={"Accept": "image/svg+xml", "User-Agent": "boj-readme-updater/1.0"}
+    )
+    try:
+        with urlopen(request, timeout=20) as response:
+            content = response.read()
+    except HTTPError as error:
+        with error:
+            raise RuntimeError(f"{source} 아이콘을 다운로드하지 못했습니다 (HTTP {error.code}).") from None
+    except (URLError, TimeoutError):
+        raise RuntimeError(f"{source} 아이콘 CDN에 연결하지 못했습니다.") from None
+
+    try:
+        is_svg = fromstring(content).tag == "{http://www.w3.org/2000/svg}svg"
+    except ParseError:
+        is_svg = False
+    if not is_svg:
+        raise RuntimeError(f"{source} 아이콘의 CDN 응답이 유효한 SVG가 아닙니다.")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_atomic(path, content)
+    return source
+
+
 def code_link(path):
     label = markdown_text(path.name)
     language = LANGUAGE_ICONS.get(path.suffix.lower())
     if language is not None:
         name, icon = language
-        source = f"{LANGUAGE_ICON_DIR}/{icon}-original.svg"
+        filename = f"{icon}-original.svg"
+        source = local_icon(f"{LANGUAGE_ICON_DIR}/{filename}", f"{LANGUAGE_ICON_CDN}/{icon}/{filename}")
         description = escape(f"{name} ({path.name})")
         label = (
             f'<img src="{source}" alt="{description}" title="{description}" '
@@ -164,10 +255,12 @@ def code_link(path):
     return f"[{label}]({quote(path.as_posix())})"
 
 
-def problem_row(number, files, problem, judge):
+def problem_row(key, files, problem, judge):
+    judge_id, number = key
+    label = str(number) if judge_id == "boj" else f"{judge['prefix']}{number}"
     title, level = "조회 결과 없음", "—"
     if problem is None:
-        query = urlencode({"q": boj_problem_query(number, judge)})
+        query = urlencode({"q": problem_query(number, judge)})
         problem_url = f"{SOLVED_URL}/problems?{query}"
     else:
         problem_id = quote(f"{problem['problemId']}{problem['subId']}", safe="")
@@ -179,11 +272,13 @@ def problem_row(number, files, problem, judge):
         value = problem["level"]
         level = difficulty_name(value)
         if value in range(31):
-            source = f"{TIER_ICON_DIR}/p{int(value):02d}.svg"
+            prefix = "u" if problem.get("givesNoRating") is True else "p"
+            icon = f"{prefix}{int(value):02d}.svg"
+            source = local_icon(f"{TIER_ICON_DIR}/{icon}", f"{TIER_ICON_CDN}/{icon}")
             level = f'<img src="{source}" alt="{level}" title="{level}" height="20">'
 
     links = " ".join(code_link(path) for path in files)
-    return f"| [{number}]({problem_url}) | {markdown_text(title)} | {level} | {links} |"
+    return f"| [{label}]({problem_url}) | {markdown_text(title)} | {level} | {links} |"
 
 
 def replace_section(readme, section, content):
@@ -196,17 +291,23 @@ def replace_section(readme, section, content):
     return f"{before}{start}\n\n{content}\n\n{end}{after}"
 
 
-def write_readme(path, content):
-    mode = stat.S_IMODE(path.stat().st_mode)
-    with NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as output:
-        temporary = Path(output.name)
-        try:
+def write_atomic(path, content, *, encoding=None, permissions=0o644):
+    temporary = None
+    try:
+        mode = "w" if encoding else "wb"
+        with NamedTemporaryFile(mode, encoding=encoding, dir=path.parent, delete=False) as output:
+            temporary = Path(output.name)
             output.write(content)
-            output.close()
-            temporary.chmod(mode)
-            temporary.replace(path)
-        finally:
+        temporary.chmod(permissions)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
             temporary.unlink(missing_ok=True)
+
+
+def write_readme(path, content):
+    permissions = stat.S_IMODE(path.stat().st_mode)
+    write_atomic(path, content, encoding="utf-8", permissions=permissions)
 
 
 def main():
@@ -222,21 +323,27 @@ def main():
             raise ValueError("README.md에서 solved.ac 프로필 링크를 찾지 못했습니다.")
         files = solution_files(ROOT)
         api = SolvedAc(load_credentials(ROOT / ".env"))
-        profile = api.get(f"/users/{quote(profile_link[1], safe='')}")
-        rows = ["| 번호 | 제목 | 레벨 | 코드 |", "|:---:|:---:|:---:|:---:|"]
-        if files:
-            judge = api.boj_judge()
-            for number, paths in sorted(files.items()):
-                problem = api.problem(number, judge)
-                if problem is None:
-                    print(f"BOJ {number}: solved.ac에서 문제 정보를 찾지 못했습니다.", file=sys.stderr)
-                rows.append(problem_row(number, paths, problem, judge))
+        profile_path = f"/users/{quote(profile_link[1], safe='')}"
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            profile_future = executor.submit(api.get, profile_path)
+            rows = ["| 번호 | 제목 | 레벨 | 코드 |", "|:---:|:---:|:---:|:---:|"]
+            if files:
+                judges = api.judges({judge_id for judge_id, _ in files})
+                keys = sorted(files)
+                problems = api.problems(keys, judges)
+                for key in keys:
+                    judge_id, number = key
+                    problem = problems.get(key)
+                    if problem is None:
+                        print(f"{judge_id.upper()} {number}: solved.ac에서 문제 정보를 찾지 못했습니다.", file=sys.stderr)
+                    rows.append(problem_row(key, files[key], problem, judges[judge_id]))
+            profile = profile_future.result()
 
         updated_at = datetime.now(KST).strftime("%y.%m.%d. %H:%M:%S")
         stats = (
-            f"rate: **{profile['rating']}** | solved: **{profile['solvedCount']}**"
+            f"rate: **{profile['rating']:,}** | solved: **{profile['solvedCount']:,}**"
             f" | class: **{profile['class']}**\n\n"
-            f"저장된 문제 수: **{len(files)}**\n\n"
+            f"저장된 문제 수: **{len(files):,}**\n\n"
             f"업데이트: {updated_at} (KST)"
         )
         readme = replace_section(readme, "stats", stats)

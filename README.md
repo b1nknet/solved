@@ -15,11 +15,11 @@
 
 <!-- solvedac:stats:start -->
 
-rate: **1741** | solved: **1153** | class: **5**
+rate: **1,741** | solved: **1,157** | class: **5**
 
-저장된 문제 수: **12**
+저장된 문제 수: **17**
 
-업데이트: 26.11.28. 23:43:40 (KST)
+업데이트: 26.11.29. 01:06:35 (KST)
 
 <!-- solvedac:stats:end -->
 
@@ -30,6 +30,7 @@ rate: **1741** | solved: **1153** | class: **5**
 
 | 번호 | 제목 | 레벨 | 코드 |
 |:---:|:---:|:---:|:---:|
+| [1065](https://solved.ac/p/1065) | 한수 | <img src="src/tiers/p07.svg" alt="Silver IV" title="Silver IV" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (1065.py)" title="Python (1065.py)" width="20" height="20">](problems/01xxx/1065.py) |
 | [2460](https://solved.ac/p/2460) | 지능형 기차 2 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2460.py)" title="Python (2460.py)" width="20" height="20">](problems/02xxx/2460.py) |
 | [2857](https://solved.ac/p/2857) | FBI | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2857.py)" title="Python (2857.py)" width="20" height="20">](problems/02xxx/2857.py) |
 | [2875](https://solved.ac/p/2875) | 대회 or 인턴 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (2875.py)" title="Python (2875.py)" width="20" height="20">](problems/02xxx/2875.py) |
@@ -37,11 +38,15 @@ rate: **1741** | solved: **1153** | class: **5**
 | [3059](https://solved.ac/p/3059) | 등장하지 않는 문자의 합 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (3059.py)" title="Python (3059.py)" width="20" height="20">](problems/03xxx/3059.py) |
 | [10102](https://solved.ac/p/10102) | 개표 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10102.py)" title="Python (10102.py)" width="20" height="20">](problems/10xxx/10102.py) |
 | [10103](https://solved.ac/p/10103) | 주사위 게임 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10103.py)" title="Python (10103.py)" width="20" height="20">](problems/10xxx/10103.py) |
+| [10799](https://solved.ac/p/10799) | 쇠막대기 | <img src="src/tiers/p09.svg" alt="Silver II" title="Silver II" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10799.py)" title="Python (10799.py)" width="20" height="20">](problems/10xxx/10799.py) |
 | [10821](https://solved.ac/p/10821) | 정수의 개수 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10821.py)" title="Python (10821.py)" width="20" height="20">](problems/10xxx/10821.py) |
 | [10991](https://solved.ac/p/10991) | 별 찍기 - 16 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10991.py)" title="Python (10991.py)" width="20" height="20">](problems/10xxx/10991.py) |
+| [11653](https://solved.ac/p/11653) | 소인수분해 | <img src="src/tiers/p05.svg" alt="Bronze I" title="Bronze I" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (11653.py)" title="Python (11653.py)" width="20" height="20">](problems/11xxx/11653.py) |
 | [20053](https://solved.ac/p/20053) | 최소, 최대 2 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (20053.py)" title="Python (20053.py)" width="20" height="20">](problems/20xxx/20053.py) |
 | [24265](https://solved.ac/p/24265) | 알고리즘 수업 - 알고리즘의 수행 시간 4 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (24265.py)" title="Python (24265.py)" width="20" height="20">](problems/24xxx/24265.py) |
 | [24266](https://solved.ac/p/24266) | 알고리즘 수업 - 알고리즘의 수행 시간 5 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (24266.py)" title="Python (24266.py)" width="20" height="20">](problems/24xxx/24266.py) |
+| [D171](https://solved.ac/p/100171) | 다다스식 줄임말 | <img src="src/tiers/p02.svg" alt="Bronze IV" title="Bronze IV" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (D171.py)" title="Python (D171.py)" width="20" height="20">](problems/doj/D171.py) |
+| [J5053](https://solved.ac/p/205053) | 문자열002 | <img src="src/tiers/u01.svg" alt="Bronze V" title="Bronze V" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (J5053.py)" title="Python (J5053.py)" width="20" height="20">](problems/jungol/J5053.py) |
 
 <!-- solvedac:problems:end -->
 

@@ -1,4 +1,4 @@
-"""Move root-level solution files into directories grouped by problem number."""
+"""Move root-level solution files into the corresponding judge or BOJ number directory."""
 
 import re
 import sys
@@ -6,18 +6,32 @@ from pathlib import Path
 from shutil import move
 
 
+JUDGES_BY_PREFIX = {"D": "doj", "J": "jungol"}
+SOLUTION_STEM = re.compile(r"([DJ]?)([0-9]+)", re.IGNORECASE)
+
+
+def parse_solution_stem(stem):
+    match = SOLUTION_STEM.fullmatch(stem)
+    if match is None:
+        return None
+    prefix, number = match.groups()
+    return JUDGES_BY_PREFIX.get(prefix.upper()), int(number)
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
     exit_code = 0
 
     for source in sorted(root.iterdir()):
-        if not re.fullmatch(r"[0-9]+", source.stem):
+        problem = parse_solution_stem(source.stem)
+        if problem is None:
             continue
         if source.is_symlink() or not source.is_file():
             continue
 
-        group = int(source.stem) // 1000
-        destination = root / "problems" / f"{group:02d}xxx" / source.name
+        judge_id, number = problem
+        directory = judge_id or f"{number // 1000:02d}xxx"
+        destination = root / "problems" / directory / source.name
         relative_destination = destination.relative_to(root)
 
         try:
