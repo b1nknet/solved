@@ -15,11 +15,11 @@
 
 <!-- solvedac:stats:start -->
 
-rate: **1,747** | solved: **1,166** | class: **5**
+rate: **1,750** | solved: **1,167** | class: **5**
 
-저장된 문제 수: **26**
+저장된 문제 수: **27**
 
-업데이트: 26.12.03. 12:11:55 (KST)
+업데이트: 26.12.03. 13:42:45 (KST)
 
 <!-- solvedac:stats:end -->
 
@@ -41,6 +41,7 @@ rate: **1,747** | solved: **1,166** | class: **5**
 | [4195](https://solved.ac/p/4195) | 친구 네트워크 | <img src="src/tiers/p14.svg" alt="Gold II" title="Gold II" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (4195.py)" title="Python (4195.py)" width="20" height="20">](problems/04xxx/4195.py) |
 | [4493](https://solved.ac/p/4493) | 가위 바위 보? | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (4493.py)" title="Python (4493.py)" width="20" height="20">](problems/04xxx/4493.py) |
 | [4892](https://solved.ac/p/4892) | 숫자 맞추기 게임 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (4892.py)" title="Python (4892.py)" width="20" height="20">](problems/04xxx/4892.py) |
+| [7453](https://solved.ac/p/7453) | 합이 0인 네 정수 | <img src="src/tiers/p14.svg" alt="Gold II" title="Gold II" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (7453.py)" title="Python (7453.py)" width="20" height="20">](problems/07xxx/7453.py) |
 | [10102](https://solved.ac/p/10102) | 개표 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10102.py)" title="Python (10102.py)" width="20" height="20">](problems/10xxx/10102.py) |
 | [10103](https://solved.ac/p/10103) | 주사위 게임 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10103.py)" title="Python (10103.py)" width="20" height="20">](problems/10xxx/10103.py) |
 | [10178](https://solved.ac/p/10178) | 할로윈의 사탕 | <img src="src/tiers/p03.svg" alt="Bronze III" title="Bronze III" height="20"> | [<img src="src/languages/python-original.svg" alt="Python (10178.py)" title="Python (10178.py)" width="20" height="20">](problems/10xxx/10178.py) |
